@@ -59,6 +59,7 @@ export function createInitialState(roleAssignments = presets.stable.roles) {
     upgrade: null,
     pendingUpgrade: false,
     lastAction: null,
+    lastTurnSummary: null,
     logs: [
       { type: "good", text: "宇宙船は出航した。10人の生存日数を伸ばそう。" }
     ]
@@ -452,6 +453,9 @@ function endGame(state, reason) {
 export function playDay(state, actionId) {
   if (state.gameOver || state.pendingUpgrade) return state;
 
+  const beforeResources = { ...state.resources };
+  const beforeAlive = getAliveCrew(state).length;
+  const turnDay = state.day;
   const countsBefore = getRoleCounts(state);
   addLog(state, `--- ${state.day}日目 ---`);
   applyAction(state, actionId, countsBefore);
@@ -464,6 +468,18 @@ export function playDay(state, actionId) {
   processCrisis(state);
   applyResearchUnlock(state);
   clampResources(state);
+
+  const afterResources = { ...state.resources };
+  const deltas = Object.fromEntries(RESOURCE_KEYS.map(key => [key, afterResources[key] - beforeResources[key]]));
+  state.lastTurnSummary = {
+    day: turnDay,
+    actionId,
+    before: beforeResources,
+    after: afterResources,
+    deltas,
+    aliveBefore: beforeAlive,
+    aliveAfter: getAliveCrew(state).length
+  };
 
   if (!checkGameOver(state)) {
     state.survivedDays += 1;

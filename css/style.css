@@ -153,3 +153,227 @@ button, select { font: inherit; }
   .stats-grid { grid-template-columns: 1fr; }
   .hero h1 { font-size: 24px; }
 }
+
+/* UI改善版：見える範囲に重要情報を集約 */
+.app-shell {
+  width: min(100%, 1100px);
+  padding: 12px 12px 28px;
+}
+
+.game-screen { gap: 10px; }
+.topbar {
+  background: linear-gradient(180deg, rgba(7,11,24,.96), rgba(7,11,24,.78));
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.mini-status {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+  padding-left: 4px;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, .75fr);
+  gap: 12px;
+  align-items: start;
+}
+.main-column,
+.side-column {
+  display: grid;
+  gap: 12px;
+}
+.side-column {
+  position: sticky;
+  top: 70px;
+}
+
+.card { padding: 12px; }
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.card-head h2 { margin-bottom: 4px; }
+.compact-head { align-items: center; }
+.status-card { padding-bottom: 14px; }
+
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.stat {
+  padding: 9px;
+  min-width: 0;
+}
+.stat-name {
+  align-items: center;
+  min-height: 22px;
+}
+.stat-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.stat-right b { font-size: 16px; color: var(--text); }
+
+.delta-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  border: 1px solid var(--line);
+}
+.delta-badge.positive { color: var(--good); background: rgba(141,255,189,.10); }
+.delta-badge.negative { color: var(--danger); background: rgba(255,122,138,.10); }
+.delta-badge.zero { color: var(--muted); background: rgba(255,255,255,.04); }
+
+.danger-chips,
+.summary-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 9px;
+  font-size: 12px;
+  font-weight: 900;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.chip.good { color: var(--good); background: rgba(141,255,189,.10); }
+.chip.danger { color: var(--danger); background: rgba(255,122,138,.11); }
+
+.summary-card {
+  background: linear-gradient(160deg, rgba(121,216,255,.10), rgba(16,24,47,.92));
+}
+.empty-summary { opacity: .92; }
+.change-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+.change-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 8px;
+  background: rgba(255,255,255,.045);
+}
+.change-item span {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.change-item b { font-size: 17px; }
+.change-item.positive b { color: var(--good); }
+.change-item.negative b { color: var(--danger); }
+.change-item.zero b { color: var(--muted); }
+
+.actions-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.action-card {
+  padding: 11px;
+  min-height: 106px;
+}
+.action-card strong { margin-bottom: 4px; }
+.action-card span { font-size: 12px; line-height: 1.45; }
+.action-card:hover {
+  border-color: rgba(121,216,255,.65);
+  background: rgba(121,216,255,.08);
+}
+
+.collapsible {
+  padding: 0;
+  overflow: hidden;
+}
+.collapsible > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 13px 14px;
+  color: var(--accent);
+  font-weight: 900;
+  border-bottom: 1px solid transparent;
+}
+.collapsible > summary::-webkit-details-marker { display: none; }
+.collapsible[open] > summary { border-bottom-color: var(--line); }
+.collapsible > summary::after {
+  content: "開く";
+  float: right;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.collapsible[open] > summary::after { content: "閉じる"; }
+.collapsible > .crew-list,
+.collapsible > .log-list,
+.collapsible > .role-count-grid {
+  padding: 12px;
+}
+.compact-log {
+  max-height: 420px;
+}
+.compact-crew .crew-row {
+  grid-template-columns: 1fr auto;
+  padding: 8px;
+}
+.role-count-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.role-count {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px;
+  background: rgba(255,255,255,.04);
+  color: var(--muted);
+  font-size: 13px;
+}
+.role-count b { color: var(--text); font-size: 16px; }
+
+@media (max-width: 860px) {
+  .game-layout { grid-template-columns: 1fr; }
+  .side-column { position: static; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .change-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-head { flex-direction: column; }
+  .danger-chips { justify-content: flex-start; }
+}
+
+@media (max-width: 430px) {
+  .app-shell { padding: 10px 8px 24px; }
+  .topbar { align-items: flex-start; }
+  .small-actions { flex-direction: column; gap: 6px; }
+  .small-actions .btn { padding: 7px 9px; }
+  .day-badge { padding: 7px 10px; }
+  .actions-grid { grid-template-columns: 1fr; }
+  .action-card { min-height: auto; }
+  .change-grid { grid-template-columns: 1fr; }
+  .stats-grid { gap: 7px; }
+  .stat-right { gap: 4px; }
+  .delta-badge { min-width: 30px; padding: 2px 5px; }
+}
