@@ -35,7 +35,7 @@ export const presets = {
 
 export function createInitialState(roleAssignments = presets.stable.roles) {
   return {
-    version: "0.1",
+    version: "0.1.3",
     day: 1,
     survivedDays: 0,
     resources: {
@@ -167,9 +167,22 @@ function applyAction(state, actionId, counts) {
       break;
     }
     case "oxygen": {
-      const moraleLoss = Math.max(1, 5 - counts.captain * 2);
+      const gain = 18 + bonus + counts.mechanic * 4 + counts.scientist * 2;
+      const moraleLoss = Math.max(0, 2 - counts.captain);
+      r.oxygen += gain;
+      r.power -= 8;
       r.morale -= moraleLoss;
-      addLog(state, `酸素節約を実行。この日の酸素消費を半減。士気-${moraleLoss}。`, "warning");
+      addLog(state, `酸素生成を実行。酸素+${gain}、電力-8、士気-${moraleLoss}。この日の酸素消費も半減。`, "good");
+      break;
+    }
+    case "power": {
+      const gain = 18 + bonus + counts.mechanic * 3 + counts.scientist * 3 + (state.upgrade === "power" ? 6 : 0);
+      const oxygenLoss = Math.max(1, 3 - counts.mechanic);
+      const moraleLoss = Math.max(0, 2 - counts.captain);
+      r.power += gain;
+      r.oxygen -= oxygenLoss;
+      r.morale -= moraleLoss;
+      addLog(state, `電力生成を実行。電力+${gain}、酸素-${oxygenLoss}、士気-${moraleLoss}。`, "good");
       break;
     }
     case "repair": {
@@ -234,9 +247,9 @@ function applyDailyConsumption(state, actionId, counts) {
   const aliveCount = getAliveCrew(state).length;
   const r = state.resources;
 
-  const oxygenBase = Math.max(1, Math.ceil(aliveCount * 0.8) - (state.upgrade === "oxygen" ? 1 : 0));
+  const oxygenBase = Math.max(1, Math.ceil(aliveCount * 0.75) - (state.upgrade === "oxygen" ? 2 : 0));
   const oxygenCost = actionId === "oxygen" ? Math.ceil(oxygenBase / 2) : oxygenBase;
-  const powerCost = Math.max(1, 5 - (state.upgrade === "power" ? 1 : 0));
+  const powerCost = Math.max(1, 5 - (state.upgrade === "power" ? 2 : 0));
   const moraleCost = Math.max(0, 1 - counts.captain);
 
   r.food -= aliveCount;
@@ -254,17 +267,23 @@ function applyRoleEffects(state, counts) {
   const foodGain = counts.farmer * (4 + farmBonus);
   const medicalGain = counts.doctor * 3;
   const hullGain = counts.mechanic * 3;
+  const oxygenGain = counts.mechanic * (state.upgrade === "oxygen" ? 2 : 1);
+  const powerGain = counts.scientist * (state.upgrade === "power" ? 2 : 1) + (r.power <= 50 ? counts.mechanic : 0);
   const researchGain = counts.scientist * 3;
 
   if (foodGain) r.food += foodGain;
   if (medicalGain) r.medical += medicalGain;
   if (hullGain) r.hull += hullGain;
+  if (oxygenGain) r.oxygen += oxygenGain;
+  if (powerGain) r.power += powerGain;
   if (researchGain) r.research += researchGain;
 
   const parts = [];
   if (foodGain) parts.push(`食料+${foodGain}`);
   if (medicalGain) parts.push(`医療+${medicalGain}`);
   if (hullGain) parts.push(`船体+${hullGain}`);
+  if (oxygenGain) parts.push(`酸素+${oxygenGain}`);
+  if (powerGain) parts.push(`電力+${powerGain}`);
   if (researchGain) parts.push(`研究+${researchGain}`);
   if (parts.length) addLog(state, `役職効果：${parts.join("、")}。`, "good");
 }
@@ -291,9 +310,9 @@ function processRandomEvent(state, counts) {
 }
 
 function oxygenLeak(state, counts) {
-  let loss = 20;
+  let loss = 16;
   if (counts.mechanic > 0) loss = Math.ceil(loss / 2);
-  if (state.resources.hull < 50) loss += 10;
+  if (state.resources.hull < 50) loss += 8;
   state.resources.oxygen -= loss;
   addLog(state, `イベント：酸素漏れ。酸素-${loss}${counts.mechanic > 0 ? "。整備士が被害を抑えた。" : "。整備士がいないため被害が大きい。"}`, "danger");
 }
@@ -357,13 +376,14 @@ function mutinyWarning(state, counts) {
 }
 
 function powerShort(state, counts) {
-  let loss = 20;
-  if (counts.mechanic > 0) loss = 10;
+  let loss = 16;
+  if (counts.mechanic > 0) loss = 8;
+  if (state.upgrade === "power") loss = Math.max(4, loss - 4);
   state.resources.power -= loss;
   addLog(state, `イベント：電力ショート。電力-${loss}。`, "danger");
   if (state.resources.power < 30) {
-    state.resources.medical -= 10;
-    addLog(state, "医療設備の出力が落ちた。医療-10。", "warning");
+    state.resources.medical -= 8;
+    addLog(state, "医療設備の出力が落ちた。医療-8。", "warning");
   }
 }
 
@@ -423,6 +443,13 @@ function processCrisis(state) {
     r.morale -= 5;
     addLog(state, `食料が尽きている。飢餓${state.foodZeroDays}日目。士気-5。`, "danger");
     if (chance(25 + state.foodZeroDays * 10)) killRandomCrew(state, "飢餓");
+  }
+
+  if (r.power <= 0) {
+    r.oxygen -= 5;
+    r.medical -= 5;
+    r.morale -= 3;
+    addLog(state, "電力が尽き、生命維持と医療設備が不安定化。酸素-5、医療-5、士気-3。", "danger");
   }
 
   if (r.medical < 20 && chance(15)) {
@@ -492,9 +519,9 @@ export function playDay(state, actionId) {
 export function applyUpgrade(state, upgradeId) {
   if (!state.pendingUpgrade) return state;
   const names = {
-    oxygen: "酸素装置改良：毎日の酸素消費-1",
+    oxygen: "酸素装置改良：毎日の酸素消費-2、整備士の酸素維持+1",
     farm: "栽培装置改良：農業担当の食料生産+2",
-    power: "省電力化：毎日の電力消費-1"
+    power: "省電力化：毎日の電力消費-2、電力生成+6、科学者の電力維持+1"
   };
   state.upgrade = upgradeId;
   state.pendingUpgrade = false;

@@ -43,7 +43,7 @@ function renderTitle() {
   app.innerHTML = `
     <main class="screen">
       <section class="hero">
-        <h1>宇宙船サバイバル<br>Ver.0.1</h1>
+        <h1>宇宙船サバイバル<br>Ver.0.1.3</h1>
         <p>10人の乗組員に役職を割り振り、食料・酸素・電力・船体・士気・医療を管理して、何日生き残れるかを試す一人用シミュレーションです。</p>
       </section>
 
@@ -373,9 +373,9 @@ function renderUpgradePanel() {
       <h2>研究強化を選択</h2>
       <p class="subtle">研究値が50に到達しました。Ver.0.1では1プレイにつき1つだけ強化できます。</p>
       <div class="button-grid">
-        <button class="btn good" data-upgrade="oxygen">酸素装置改良：毎日の酸素消費-1</button>
+        <button class="btn good" data-upgrade="oxygen">酸素装置改良：毎日の酸素消費-2、整備士の酸素維持+1</button>
         <button class="btn good" data-upgrade="farm">栽培装置改良：農業担当の食料生産+2</button>
-        <button class="btn good" data-upgrade="power">省電力化：毎日の電力消費-1</button>
+        <button class="btn good" data-upgrade="power">省電力化：毎日の電力消費-2、電力生成+6</button>
       </div>
     </section>
   `;
